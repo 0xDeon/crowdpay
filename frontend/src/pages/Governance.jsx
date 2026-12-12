@@ -39,7 +39,7 @@ async function completeGovernanceAction(prepareResponse, submitSignedUrl) {
 
 export default function Governance() {
   const { user } = useAuth();
-  const { showToast } = useToast();
+  const showToast = useToast();
   const { t } = useTranslation();
   const [feeInfo, setFeeInfo] = useState(null);
   const [proposals, setProposals] = useState([]);

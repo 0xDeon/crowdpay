@@ -730,6 +730,8 @@
     "cancelPool": "Cancel Pool"
   },
   "readingList": {
+    "searchLabel": "Rechercher dans les campagnes enregistrées",
+    "statusLabel": "Statut de la campagne",
     "title": "Reading List",
     "campaign": "campaign",
     "campaigns": "campaigns",

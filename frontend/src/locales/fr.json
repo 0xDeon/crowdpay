@@ -607,5 +607,9 @@
       "avgContribution": "Contribution moyenne"
     },
     "sendThankYou": "Envoyer un remerciement"
+  },
+  "readingList": {
+    "searchLabel": "Rechercher dans les campagnes enregistrées",
+    "statusLabel": "Statut de la campagne"
   }
 }

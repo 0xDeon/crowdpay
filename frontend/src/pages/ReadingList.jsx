@@ -56,14 +56,22 @@ export default function ReadingList() {
 
       {/* Search and filter */}
       <div className="flex flex-wrap gap-3 mb-6">
+        <label htmlFor="reading-list-search" className="sr-only">
+          {t('readingList.searchLabel')}
+        </label>
         <input
+          id="reading-list-search"
           type="text"
           placeholder={t('readingList.searchPlaceholder')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="flex-1 min-w-[200px] px-3 py-2 border rounded-lg text-sm"
         />
+        <label htmlFor="reading-list-status" className="sr-only">
+          {t('readingList.statusLabel')}
+        </label>
         <select
+          id="reading-list-status"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           className="px-3 py-2 border rounded-lg text-sm"

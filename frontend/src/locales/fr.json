@@ -613,9 +613,6 @@
     },
     "sendThankYou": "Envoyer un remerciement"
   },
-  "readingList": {
-    "searchLabel": "Rechercher dans les campagnes enregistrées",
-    "statusLabel": "Statut de la campagne"
   "teamFundraising": {
     "title": "Équipes de collecte",
     "loading": "Chargement de l'équipe…",
@@ -733,6 +730,8 @@
     "cancelPool": "Cancel Pool"
   },
   "readingList": {
+    "searchLabel": "Rechercher dans les campagnes enregistrées",
+    "statusLabel": "Statut de la campagne",
     "title": "Reading List",
     "campaign": "campaign",
     "campaigns": "campaigns",

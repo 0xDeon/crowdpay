@@ -269,6 +269,115 @@ describe('ReadingList', () => {
     expect(screen.getByText('Solar Energy Project')).toBeInTheDocument();
   });
 
+  const removeButtonFor = (title) =>
+    screen.getByText(title).closest('.bg-white').querySelector('button');
+
+  const deferred = () => {
+    let resolve;
+    let reject;
+    const promise = new Promise((res, rej) => {
+      resolve = res;
+      reject = rej;
+    });
+    return { promise, resolve, reject };
+  };
+
+  it('shows pending state only on the campaign being removed', async () => {
+    api.getFavorites.mockResolvedValue({ data: mockCampaigns });
+    const removal = deferred();
+    api.removeFavorite.mockReturnValue(removal.promise);
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <ReadingList />
+      </MemoryRouter>
+    );
+
+    await screen.findByText('Solar Energy Project');
+
+    await user.click(removeButtonFor('Solar Energy Project'));
+
+    const pendingButton = removeButtonFor('Solar Energy Project');
+    expect(pendingButton).toBeDisabled();
+    expect(pendingButton).toHaveAttribute('aria-busy', 'true');
+    expect(pendingButton).toHaveTextContent('…');
+
+    const otherButton = removeButtonFor('Community Garden');
+    expect(otherButton).toBeEnabled();
+    expect(otherButton).toHaveAttribute('aria-busy', 'false');
+
+    removal.resolve({});
+
+    await waitFor(() => {
+      expect(screen.queryByText('Solar Energy Project')).not.toBeInTheDocument();
+    });
+    expect(screen.getByText('Community Garden')).toBeInTheDocument();
+  });
+
+  it('sends one request when the same remove button is activated twice while in flight', async () => {
+    api.getFavorites.mockResolvedValue({ data: mockCampaigns });
+    const removal = deferred();
+    api.removeFavorite.mockReturnValue(removal.promise);
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <ReadingList />
+      </MemoryRouter>
+    );
+
+    await screen.findByText('Solar Energy Project');
+
+    const button = removeButtonFor('Solar Energy Project');
+    button.focus();
+    await user.keyboard('{Enter}{Enter}');
+    await user.click(button);
+
+    expect(api.removeFavorite).toHaveBeenCalledTimes(1);
+    expect(api.removeFavorite).toHaveBeenCalledWith('1');
+
+    removal.resolve({});
+
+    await waitFor(() => {
+      expect(screen.queryByText('Solar Energy Project')).not.toBeInTheDocument();
+    });
+    expect(api.removeFavorite).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the card and restores the remove action when removal fails', async () => {
+    api.getFavorites.mockResolvedValue({ data: mockCampaigns });
+    const removal = deferred();
+    api.removeFavorite.mockReturnValueOnce(removal.promise).mockResolvedValueOnce({});
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <ReadingList />
+      </MemoryRouter>
+    );
+
+    await screen.findByText('Solar Energy Project');
+
+    await user.click(removeButtonFor('Solar Energy Project'));
+    expect(removeButtonFor('Solar Energy Project')).toBeDisabled();
+
+    removal.reject(new Error('Failed'));
+
+    await waitFor(() => {
+      expect(mockToast).toHaveBeenCalledWith('Failed to remove', 'error');
+    });
+    expect(screen.getByText('Solar Energy Project')).toBeInTheDocument();
+
+    const restoredButton = removeButtonFor('Solar Energy Project');
+    expect(restoredButton).toBeEnabled();
+    expect(restoredButton).toHaveTextContent('✕');
+
+    await user.click(restoredButton);
+
+    await waitFor(() => {
+      expect(screen.queryByText('Solar Energy Project')).not.toBeInTheDocument();
+    });
+    expect(api.removeFavorite).toHaveBeenCalledTimes(2);
+  });
+
   it('displays campaign progress percentage correctly', async () => {
     api.getFavorites.mockResolvedValue({ data: mockCampaigns });
     render(

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
@@ -12,6 +12,9 @@ export default function ReadingList() {
   const [loadError, setLoadError] = useState(false);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
+  const [removingIds, setRemovingIds] = useState(() => new Set());
+  // Ref mirrors the state so a second activation before re-render is still caught.
+  const removingIdsRef = useRef(new Set());
 
   const loadFavorites = useCallback(() => {
     setLoading(true);
@@ -34,12 +37,18 @@ export default function ReadingList() {
   }, [loadFavorites]);
 
   const handleRemove = async (campaignId) => {
+    if (removingIdsRef.current.has(campaignId)) return;
+    removingIdsRef.current.add(campaignId);
+    setRemovingIds(new Set(removingIdsRef.current));
     try {
       await api.removeFavorite(campaignId);
       setCampaigns((prev) => prev.filter((c) => c.id !== campaignId));
       toast('Removed from reading list', 'info');
     } catch {
       toast('Failed to remove', 'error');
+    } finally {
+      removingIdsRef.current.delete(campaignId);
+      setRemovingIds(new Set(removingIdsRef.current));
     }
   };
 
@@ -148,10 +157,12 @@ export default function ReadingList() {
                   <button
                     type="button"
                     onClick={() => handleRemove(camp.id)}
-                    className="shrink-0 px-2 py-1 text-xs text-red-600 hover:bg-red-50 rounded"
+                    disabled={removingIds.has(camp.id)}
+                    aria-busy={removingIds.has(camp.id)}
+                    className="shrink-0 px-2 py-1 text-xs text-red-600 hover:bg-red-50 rounded disabled:opacity-50 disabled:cursor-not-allowed"
                     title={t('readingList.removeFromList')}
                   >
-                    ✕
+                    {removingIds.has(camp.id) ? '…' : '✕'}
                   </button>
                 </div>
 

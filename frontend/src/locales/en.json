@@ -863,6 +863,32 @@
       "closed": "Closed"
     }
   },
+  "taxReceipts": {
+    "title": "Tax receipts",
+    "description": "Download contribution receipts for your records.",
+    "downloadAll": "Download all PDFs",
+    "downloadOne": "Download PDF",
+    "preparing": "Preparing...",
+    "loading": "Loading receipts...",
+    "empty": "No contribution receipts are available yet.",
+    "browseCampaigns": "Browse campaigns",
+    "viewTransaction": "View transaction",
+    "loadError": "Could not load tax receipts",
+    "downloadAllError": "Could not download receipts",
+    "downloadOneError": "Could not download receipt",
+    "status": {
+      "active": "Active",
+      "funded": "Funded",
+      "in_progress": "In progress",
+      "completed": "Completed",
+      "closed": "Closed",
+      "withdrawn": "Withdrawn",
+      "failed": "Failed",
+      "refunded": "Refunded",
+      "draft": "Draft",
+      "disputed": "Dispute in progress",
+      "unknown": "Status unavailable"
+    }
   "creatorCampaignAnalytics": {
     "exportRateLimitTitle": "Export limit reached.",
     "exportRateLimitGuidance": "Too many download requests were made recently. Wait a while before trying again—your analytics charts remain available.",

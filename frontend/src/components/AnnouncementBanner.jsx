@@ -46,7 +46,7 @@ export default function AnnouncementBanner() {
         const data = await api.getActiveAnnouncements();
         if (!cancelled) setAnnouncements(Array.isArray(data) ? data : []);
       } catch {
-        if (!cancelled) setAnnouncements([]);
+        // Preserve current announcements on transient fetch failure so users don't lose active notices
       }
     }
 
@@ -85,6 +85,7 @@ export default function AnnouncementBanner() {
             target="_blank"
             rel="noreferrer"
           >
+            {visibleAnnouncement.details_label || t('announcement.details', 'Details')}
             {t('common.details', 'Details')}
           </a>
         )}

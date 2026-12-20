@@ -20,7 +20,7 @@ export default function EvidenceForm({ disputeId, onSubmitted, onClose }) {
 
   useEffect(() => {
     const target = pendingFocusId.current;
-    if (target == null) return;
+    if (target === null) return;
     pendingFocusId.current = null;
     if (target === 'add') {
       addButtonRef.current?.focus();

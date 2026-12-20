@@ -640,6 +640,8 @@
     "adding": "Ajout…",
     "noneAvailable": "Aucune de vos autres campagnes n'est disponible à l'ajout.",
     "loadingYours": "Chargement de vos campagnes…",
+    "candidatesLoadError": "Impossible de charger vos campagnes.",
+    "retry": "Réessayer",
     "addError": "Impossible d'ajouter le membre.",
     "removeError": "Impossible de retirer le membre."
   },

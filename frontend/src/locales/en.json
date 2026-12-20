@@ -768,6 +768,8 @@
     "adding": "Adding…",
     "noneAvailable": "None of your other campaigns are available to add.",
     "loadingYours": "Loading your campaigns…",
+    "candidatesLoadError": "Could not load your campaigns.",
+    "retry": "Retry",
     "addError": "Could not add the team member.",
     "removeError": "Could not remove the team member."
   },

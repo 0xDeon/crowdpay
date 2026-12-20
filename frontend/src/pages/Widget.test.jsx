@@ -1,7 +1,7 @@
 /* global Event */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, cleanup, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Routes, Route, createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { render, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import Widget from './Widget';
 
 function setVisibility(state) {
@@ -104,15 +104,18 @@ describe('Widget campaign identity', () => {
       })
     );
 
-    const router = createMemoryRouter(
-      [{ path: '/embed/campaigns/:id', element: <Widget /> }],
-      { initialEntries: ['/embed/campaigns/campaign-a'] }
+    render(
+      <MemoryRouter initialEntries={['/embed/campaigns/campaign-a']}>
+        <Link to="/embed/campaigns/campaign-b">Open next widget</Link>
+        <Routes>
+          <Route path="/embed/campaigns/:id" element={<Widget />} />
+        </Routes>
+      </MemoryRouter>
     );
-    render(<RouterProvider router={router} />);
 
     expect(await screen.findByText('Campaign A')).toBeInTheDocument();
 
-    await router.navigate('/embed/campaigns/campaign-b');
+    fireEvent.click(screen.getByRole('link', { name: 'Open next widget' }));
     await waitFor(() => {
       expect(screen.queryByText('Campaign A')).not.toBeInTheDocument();
     });

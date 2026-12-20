@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../services/api';
 
@@ -37,6 +37,7 @@ export default function AnnouncementBanner() {
   const { t } = useTranslation();
   const [announcements, setAnnouncements] = useState([]);
   const [dismissed, setDismissed] = useState(() => readDismissed());
+  const [, refreshExpiry] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -59,9 +60,27 @@ export default function AnnouncementBanner() {
     };
   }, []);
 
-  const visibleAnnouncement = useMemo(() => {
-    return sortAnnouncements(announcements).find((item) => !dismissed.has(announcementKey(item)));
-  }, [announcements, dismissed]);
+  const now = Date.now();
+  const visibleAnnouncement = sortAnnouncements(announcements).find((item) => {
+    const expiry = Date.parse(item.active_until);
+    return !dismissed.has(announcementKey(item)) && (!Number.isFinite(expiry) || expiry > now);
+  });
+  const visibleExpiry = Date.parse(visibleAnnouncement?.active_until);
+
+  useEffect(() => {
+    if (!Number.isFinite(visibleExpiry)) return;
+    let timeout;
+    function scheduleExpiry() {
+      const remaining = visibleExpiry - Date.now();
+      if (remaining <= 0) {
+        refreshExpiry((revision) => revision + 1);
+        return;
+      }
+      timeout = setTimeout(scheduleExpiry, Math.min(remaining, 2_147_483_647));
+    }
+    scheduleExpiry();
+    return () => clearTimeout(timeout);
+  }, [visibleExpiry]);
 
   if (!visibleAnnouncement) return null;
 

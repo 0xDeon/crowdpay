@@ -4,6 +4,10 @@ import '@testing-library/jest-dom';
 import ApiKeysPanel from './ApiKeysPanel';
 import { api } from '../services/api';
 
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key, fallback) => fallback ?? key }),
+}));
+
 vi.mock('../services/api', () => ({
   api: {
     listApiKeys: vi.fn(),
@@ -69,20 +73,13 @@ describe('ApiKeysPanel', () => {
 
     render(<ApiKeysPanel />);
 
-    await waitFor(() => {
-      expect(screen.queryByText(/loading/i)).not.toBeInTheDocument();
-    });
-
-    const createBtn = screen.getByRole('button', { name: /create key/i });
+    const createBtn = await screen.findByRole('button', { name: 'Create key' });
     fireEvent.click(createBtn);
 
     const nameInput = screen.getByRole('textbox');
     fireEvent.change(nameInput, { target: { value: 'Production Key' } });
 
-    const form = nameInput.closest('form');
-    if (form) {
-      fireEvent.submit(form);
-    }
+    fireEvent.click(screen.getByRole('button', { name: 'Generate key' }));
 
     await waitFor(() => {
       expect(api.createApiKey).toHaveBeenCalledWith({ name: 'Production Key' });
